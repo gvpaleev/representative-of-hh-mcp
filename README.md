@@ -22,7 +22,7 @@ Docker, Node.js и Rust не нужны: образ, рантайм microsandbox
 
 ```bash
 BASE=https://github.com/gvpaleev/representative-of-hh-mcp
-curl -fL -o hh-vm-mcp        $BASE/releases/download/v0.1.0/hh-vm-mcp
+curl -fL -o hh-vm-mcp        $BASE/releases/download/v0.2.0/hh-vm-mcp
 curl -fL -o hh-vm-mcp.sha256 $BASE/raw/main/hh-vm-mcp.sha256
 sha256sum -c hh-vm-mcp.sha256
 chmod +x hh-vm-mcp
@@ -57,6 +57,20 @@ chmod +x hh-vm-mcp
   (`HH_VM_STOP_ON_EXIT=0` оставляет песочницу поднятой).
 - VNC в MCP-режиме выключен; рабочий стол можно посмотреть с `HH_VM_VNC=1`.
 
+## Ограничение навигации
+
+Сборка не даёт уйти с сайта. Разрешены `hh.ru` со всеми поддоменами и домены
+стран: `hh.kz`, `hh.by`, `hh.uz`, `rabota.by` (вакансии других стран; `hh.by`
+редиректит на `rabota.by`). Переход на любой другой хост блокируется, а запросы
+самой страницы к сторонним ресурсам (CDN, шрифты, капча, аналитика) продолжают
+работать.
+
+- `navigate_page` и `new_page` на чужой хост отдают отказ, не открывая страницу.
+- Переходы, которые делает сама страница (ссылки, редиректы, iframe на чужой
+  хост), блокирует политика Chrome внутри VM.
+- `HH_VM_URL` и `--url` принимают только разрешённые хосты.
+- Список хостов задаётся при сборке, в рантайме его не поменять.
+
 ## Переменные окружения
 
 | Переменная | Назначение |
@@ -82,8 +96,18 @@ hh-vm-mcp reset-chrome   # перезапустить Chrome с чистым п�
 hh-vm-mcp doctor         # проверить окружение
 ```
 
+## Образ
+
+Бинарь поднимает образ `hh-vm:24.04` из встроенного архива. Если раньше
+запускали v0.1.0, в кеше microsandbox мог остаться старый `browser-vm:24.04` —
+он больше не нужен, его можно удалить:
+
+```bash
+~/.cache/hh-vm-mcp/runtime/msb image remove browser-vm:24.04
+```
+
 ## Контрольная сумма
 
 ```
-c26e04b0111829670177418139d629c03d484f399ed783ebff932c4cf1d131cc  hh-vm-mcp
+57d740f845deff9cc1fe8ad3d5890f8db5d1114b615b37b033edad61da3ab798  hh-vm-mcp
 ```
